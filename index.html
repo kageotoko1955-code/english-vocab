@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>VOCAB · シンプル英単語ノート</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#ECECE2" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="EN VOCAB" />
+<style>
+  :root{
+    --bg:#ECECE2; --surface:#F6F6EE; --surface2:#E4E4D8; --ink:#1E1F1C;
+    --muted:#6E6E64; --faint:#A4A498; --border:#D8D8CA; --accent:#C85A32;
+    --accent-soft:rgba(200,90,50,.12); --danger:#B84233; --ok:#2E7D4F;
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  button,input,textarea,select{font-family:inherit;color:inherit}
+  button{background:none;border:none;cursor:pointer}
+  .app-shell{max-width:560px;min-height:100vh;margin:0 auto;padding:26px 20px 112px;display:flex;flex-direction:column}
+  .top-header{display:grid;grid-template-columns:44px 1fr auto;align-items:center;margin-bottom:22px}
+  .header-center{text-align:center}
+  .header-title{font-size:21px;font-weight:800;letter-spacing:.14em}
+  .header-subtitle{font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--muted)}
+  .header-right{display:flex;align-items:center;gap:2px}
+  .icon-btn{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+  .icon-btn:hover,.icon-btn:active{background:var(--surface2)}
+  .icon-btn.muted{color:var(--muted)}
+  .sync-mini{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--faint);padding:8px 4px;border-radius:8px;white-space:nowrap}
+  .sync-mini.ok{color:var(--ok)} .sync-mini.err{color:var(--danger)}
+  .date-strip{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+  .date-nav-btn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center}
+  .date-pill{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 14px}
+  .date-pill input{border:none;background:none;font-size:14px;font-weight:600;outline:none}
+  .utility-row{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+  .search-box{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:9px 14px;color:var(--faint)}
+  .search-box input{flex:1;border:none;background:none;outline:none;font-size:14px;min-width:0}
+  .pill-toggle{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .pill-toggle.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  .vocab-list{display:flex;flex-direction:column;gap:12px}
+  .vocab-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+  .vocab-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .vocab-word-group{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0}
+  .vocab-index{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.08em}
+  .vocab-word{font-size:23px;font-weight:750;letter-spacing:.01em;overflow-wrap:anywhere}
+  .vocab-pos{font-size:12px;font-style:italic;color:var(--accent);font-weight:600}
+  .vocab-card-actions{display:flex;gap:2px;flex:0 0 auto}
+  .card-icon-btn{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+  .card-icon-btn:hover,.card-icon-btn:active{background:var(--surface2)}
+  .card-icon-btn.delete{color:var(--danger)}
+  .vocab-body{margin-top:6px}
+  .vocab-meaning{font-size:15.5px;font-weight:600}
+  .hidden-meaning{filter:blur(7px);opacity:.55;cursor:pointer;user-select:none}
+  .vocab-note{margin-top:8px;font-size:13.5px;color:var(--muted);white-space:pre-line}
+  .note-label{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px;margin-right:7px;vertical-align:1px}
+  .vocab-example{margin-top:10px;padding-left:12px;border-left:3px solid var(--border);font-size:14px}
+  .vocab-example-ja{margin-top:3px;padding-left:12px;font-size:13px;color:var(--muted)}
+  .empty-state{text-align:center;padding:52px 18px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .empty-title{font-size:17px;font-weight:750}
+  .empty-desc{font-size:13.5px;color:var(--muted);max-width:360px}
+  .btn-primary{background:var(--accent);color:#fff;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:750;margin-top:8px}
+  .btn-primary:disabled{opacity:.4;cursor:default}
+  .btn-secondary{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:10px 17px;font-size:14px;font-weight:650;color:var(--ink)}
+  .archive-list{display:flex;flex-direction:column;gap:10px}
+  .archive-card{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 18px;width:100%}
+  .archive-date{font-weight:800;letter-spacing:.04em}
+  .archive-preview{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .archive-count{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .backup-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 15px;margin-bottom:14px}
+  .backup-info{font-size:12.5px;color:var(--muted)}
+  .backup-actions{display:flex;gap:6px}
+  .mini-action{border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:650}
+  .bottom-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));background:var(--ink);color:var(--surface);border-radius:999px;padding:9px 10px 9px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 12px 32px rgba(30,31,28,.28);z-index:30}
+  .bar-stat{font-size:13px;font-weight:700;white-space:nowrap}
+  .bar-btn{color:var(--surface);border-radius:999px;padding:9px 12px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .bar-btn:active{background:rgba(255,255,255,.14)}
+  .bar-btn.primary{background:var(--accent);color:#fff}
+  @media (max-width:430px){.bar-btn{padding:9px 8px;font-size:12.5px}.bar-stat{display:none}.bottom-bar{justify-content:center}}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(30,31,28,.48);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}
+  .modal-backdrop.open{display:flex}
+  .modal-card{background:var(--surface);border-radius:20px;width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:20px}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .modal-title{font-size:18px;font-weight:800}
+  .format-guide{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .format-guide pre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:8px;white-space:pre-wrap;color:var(--ink)}
+  .field-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .field-label{font-size:13px;font-weight:700;color:var(--muted);min-width:76px}
+  .field-input{border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:14px;outline:none;flex:1;min-width:150px}
+  .batch-textarea{width:100%;min-height:230px;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:13px;font-size:14px;line-height:1.65;outline:none;resize:vertical}
+  .preview-box{margin-top:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;white-space:pre-wrap;max-height:180px;overflow:auto}
+  .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .formatted-output-pre{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:52vh;overflow:auto;font-family:ui-monospace,Menlo,monospace}
+  .sync-desc{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:14px}
+  .sync-desc strong{color:var(--ink)}
+  .sync-status{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .sync-status.ok{color:var(--ok)} .sync-status.err{color:var(--danger)}
+  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--surface);border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .practice-controls{display:flex;align-items:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+  .controls-label{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-right:2px}
+  .controls-spacer{flex:1}
+  .practice-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px 20px;text-align:center;margin-top:8px}
+  .practice-progress{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--faint)}
+  .practice-word-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 6px}
+  .practice-word{font-size:40px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .practice-word.sentence{font-size:23px;line-height:1.5;text-align:left}
+  .practice-word.long{font-size:31px}.practice-word.xlong{font-size:24px}
+  .practice-word .ch{transition:color .12s}
+  .practice-word .ch.ok{color:var(--ok)}
+  .practice-word .ch.bad{color:var(--danger);text-decoration:underline}
+  .practice-word.done-flash{color:var(--ok)}
+  .practice-speak{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .practice-meta{display:flex;justify-content:center;gap:9px;align-items:baseline;flex-wrap:wrap}
+  .practice-meaning{font-size:15px;font-weight:650}
+  .practice-example{margin:13px auto 0;max-width:440px;font-size:13.5px;color:var(--muted);line-height:1.7}
+  .practice-dots{display:flex;justify-content:center;gap:8px;margin:20px 0 7px}
+  .practice-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--border);background:transparent}
+  .practice-dot.on{background:var(--accent);border-color:var(--accent)}
+  .practice-rep-label{font-size:12.5px;color:var(--muted);font-weight:650}
+  .practice-input{width:100%;margin-top:14px;border:1.5px solid var(--border);background:var(--bg);border-radius:14px;padding:15px;font-size:20px;text-align:center;outline:none}
+  .practice-input.sentence{font-size:16px;text-align:left}
+  .practice-input:focus{border-color:var(--accent)}
+  .practice-input.wrong{border-color:var(--danger)}
+  .practice-input.correct{border-color:var(--ok)}
+  .practice-hint{font-size:12.5px;color:var(--muted);margin-top:9px;min-height:20px}
+  .practice-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .practice-reps{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .practice-reps button{padding:9px 13px;font-size:13px;font-weight:700;color:var(--muted);background:var(--bg)}
+  .practice-reps button.active{background:var(--ink);color:var(--surface)}
+  .practice-done-title{font-size:24px;font-weight:800;margin-bottom:10px}
+  .practice-done-desc{font-size:14px;color:var(--muted);line-height:1.8}
+  .practice-session{text-align:center;font-size:13px;color:var(--muted);margin-top:16px;font-weight:600}
+  .print-meta{display:none}
+  @media print{
+    body{background:#fff}.bottom-bar,.top-header,.date-strip,.utility-row,.vocab-card-actions,.modal-backdrop,.toast{display:none!important}
+    .app-shell{max-width:none;padding:0}.vocab-item{break-inside:avoid;border-color:#ccc;background:#fff}
+    .print-meta{display:block;font-weight:800;margin-bottom:16px}
+    .hidden-meaning{filter:none;opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <button id="backBtn" class="icon-btn" title="すべての日付" aria-label="すべての日付">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </button>
+    <div class="header-center">
+      <div id="headerTitle" class="header-title">TODAY</div>
+      <div id="headerSubtitle" class="header-subtitle"></div>
+    </div>
+    <div class="header-right">
+      <button id="syncMiniBtn" class="sync-mini" type="button" title="GitHub同期">同期</button>
+      <button id="openOutputBtn" class="icon-btn muted" title="整形して出力" aria-label="整形して出力">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="dayView">
+    <div id="printMeta" class="print-meta"></div>
+    <div class="date-strip">
+      <button id="prevDayBtn" class="date-nav-btn" title="前日" aria-label="前日"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <label class="date-pill" title="日付を選ぶ"><input id="datePicker" type="date" /></label>
+      <button id="nextDayBtn" class="date-nav-btn" title="翌日" aria-label="翌日"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="utility-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="searchInput" type="text" placeholder="この日の単語・意味を検索…" />
+      </div>
+      <button id="hideMeaningBtn" class="pill-toggle" title="日本語の意味を隠してテスト">意味を隠す</button>
+    </div>
+    <div id="vocabList" class="vocab-list"></div>
+  </main>
+
+  <main id="archiveView" style="display:none">
+    <div class="utility-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="archiveSearchInput" type="text" placeholder="すべての日付から検索…" />
+      </div>
+      <button id="goTodayBtn" class="pill-toggle">今日に戻る</button>
+    </div>
+    <div class="backup-bar">
+      <span class="backup-info">ブラウザ間の移動：JSONバックアップを書き出し／読み込み</span>
+      <div class="backup-actions">
+        <button id="exportBackupBtn" class="mini-action" type="button">書き出す</button>
+        <button id="importBackupBtn" class="mini-action" type="button">読み込む</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" style="display:none" />
+      </div>
+    </div>
+    <div id="archiveList" class="archive-list"></div>
+  </main>
+
+  <main id="practiceView" style="display:none">
+    <div class="practice-controls">
+      <span class="controls-label">練習</span>
+      <button id="practiceModeWordBtn" class="pill-toggle active" type="button">単語</button>
+      <button id="practiceModeSentenceBtn" class="pill-toggle" type="button">例文</button>
+      <span class="controls-spacer"></span>
+      <button id="practiceAutoSpeakBtn" class="pill-toggle active" type="button" title="入力時に自動で読み上げる">自動読み上げ</button>
+    </div>
+    <div class="practice-controls">
+      <span class="controls-label">範囲</span>
+      <button id="practiceScopeAllBtn" class="pill-toggle active" type="button">すべて</button>
+      <button id="practiceScopeDayBtn" class="pill-toggle" type="button">この日</button>
+      <span class="controls-spacer"></span>
+      <button id="practiceOrderBtn" class="pill-toggle" type="button" title="出題順を切り替える">ランダム</button>
+    </div>
+
+    <div id="practiceCard" class="practice-card">
+      <div id="practiceProgress" class="practice-progress"></div>
+      <div class="practice-word-row">
+        <div id="practiceWord" class="practice-word" aria-live="polite"></div>
+        <button id="practiceSpeakBtn" class="practice-speak" type="button" title="読み上げ" aria-label="読み上げ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+      </div>
+      <div class="practice-meta">
+        <span id="practicePos" class="vocab-pos" style="display:none"></span>
+        <span id="practiceMeaning" class="practice-meaning"></span>
+      </div>
+      <div id="practiceExample" class="practice-example" style="display:none"></div>
+      <div class="practice-dots" aria-hidden="true"><span class="practice-dot"></span><span class="practice-dot"></span><span class="practice-dot"></span></div>
+      <div id="practiceRepLabel" class="practice-rep-label">1 / 3 回目</div>
+      <input id="practiceInput" class="practice-input" type="text" placeholder="上の単語を入力" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="タイピング練習の入力欄" />
+      <div id="practiceHint" class="practice-hint">正しく打てば自動で次へ。Enterは不要</div>
+      <div class="practice-actions">
+        <button id="practiceSkipBtn" class="btn-secondary" type="button">スキップ</button>
+        <span class="practice-reps" role="group" aria-label="1語あたりの回数">
+          <button type="button" data-reps="1">1回</button>
+          <button type="button" data-reps="2">2回</button>
+          <button type="button" data-reps="3">3回</button>
+        </span>
+        <button id="practiceExitBtn" class="btn-secondary" type="button">練習を終える</button>
+      </div>
+    </div>
+
+    <div id="practiceDoneCard" class="practice-card" style="display:none">
+      <div class="practice-done-title">このラウンド完了</div>
+      <div id="practiceDoneDesc" class="practice-done-desc"></div>
+      <div class="practice-actions">
+        <button id="practiceAgainBtn" class="btn-primary" type="button">もう1ラウンド</button>
+        <button id="practiceDoneExitBtn" class="btn-secondary" type="button">単語ノートへ</button>
+      </div>
+    </div>
+
+    <div id="practiceEmpty" class="empty-state" style="display:none">
+      <div class="empty-title">練習できる単語がまだない</div>
+      <div class="empty-desc">先に単語を入力してから、タイピング練習に戻ってきてね。</div>
+      <button id="practiceEmptyExitBtn" class="btn-primary" type="button">単語ノートへ</button>
+    </div>
+    <div id="practiceSession" class="practice-session"></div>
+  </main>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <span id="barStat" class="bar-stat">0 語</span>
+  <div style="display:flex;align-items:center;gap:4px">
+    <button id="openPracticeBtn" class="bar-btn" type="button" title="タイピング練習">タイピング</button>
+    <button id="copyDayBtn" class="bar-btn" type="button" title="この日を整形して出力">整形出力</button>
+    <button id="openBatchBtn" class="bar-btn primary" type="button">＋ まとめて入力</button>
+  </div>
+</div>
+
+<div id="batchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div id="batchModalTitle" class="modal-title">単語をまとめて入力</div>
+      <button id="closeBatchBtn" class="icon-btn muted" aria-label="閉じる">✕</button>
+    </div>
+    <div class="format-guide">
+      <div><strong>入力フォーマット</strong>（複数まとめて貼り付け可。各セットは「単語：」から）</div>
+      <pre>単語：
+品詞：
+日本語の意味：
+ニュアンス（任意）：
+言語知識（任意）：
+例文（任意）：
+例文の日本語訳（任意）：</pre>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="batchDateInput">保存する日付</label>
+      <input id="batchDateInput" class="field-input" type="date" />
+    </div>
+    <textarea id="batchTextarea" class="batch-textarea" placeholder="単語：serendipity&#10;品詞：n.&#10;日本語の意味：思いがけず素敵なものに出会う幸運&#10;ニュアンス（任意）：偶然のうれしい発見という感じ&#10;言語知識（任意）：serendipitous は形容詞&#10;例文（任意）：Finding this cafe was pure serendipity.&#10;例文の日本語訳（任意）：このカフェを見つけたのは、まさにうれしい偶然だった。&#10;&#10;単語：resilient&#10;品詞：adj.&#10;日本語の意味：立ち直りが早い、しなやかに耐える&#10;例文（任意）："></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:6px">
+        <button id="insertTplBtn" class="mini-action" type="button">＋ 空テンプレート</button>
+        <button id="fillSampleBtn" class="mini-action" type="button">サンプルを入れる</button>
+      </div>
+      <span id="parseCountText" style="font-size:12px;color:var(--muted)">0 件を検出</span>
+    </div>
+    <div id="previewBox" class="preview-box" style="display:none"></div>
+    <div class="modal-footer">
+      <button id="cancelBatchBtn" class="btn-secondary" type="button">キャンセル</button>
+      <button id="saveBatchBtn" class="btn-primary" type="button" disabled style="margin-top:0">保存して整形</button>
+    </div>
+  </div>
+</div>
+
+<div id="outputModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="outputModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div id="outputModalTitle" class="modal-title">整形出力プレビュー</div>
+      <button id="closeOutputBtn" class="icon-btn muted" aria-label="閉じる">✕</button>
+    </div>
+    <div class="field-row">
+      <span class="field-label">出力形式</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="fmtBlockBtn" class="pill-toggle active" type="button">標準</button>
+        <button id="fmtCleanBtn" class="pill-toggle" type="button">シンプル一覧</button>
+        <button id="fmtMarkdownBtn" class="pill-toggle" type="button">Markdown</button>
+      </div>
+    </div>
+    <pre id="formattedOutputPre" class="formatted-output-pre"></pre>
+    <div class="modal-footer">
+      <button id="closeOutputFooterBtn" class="btn-secondary" type="button">閉じる</button>
+      <button id="exportPdfBtn" class="btn-secondary" type="button">PDFに書き出す</button>
+      <button id="copyOutputModalBtn" class="btn-primary" type="button" style="margin-top:0">すべてコピー</button>
+    </div>
+  </div>
+</div>
+
+<div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div id="syncModalTitle" class="modal-title">GitHub同期（自分のtoken）</div>
+      <button id="closeSyncBtn" class="icon-btn muted" aria-label="閉じる">✕</button>
+    </div>
+    <div class="sync-desc">
+      単語と練習記録を、<strong>自分の非公開GitHubリポジトリ</strong>のJSONファイルに同期する。
+      tokenはGitHubで作る<strong>Fine-grained token</strong>を、その非公開リポジトリだけに限定して
+      <strong>Contents: Read and write</strong> を許可したものを使ってね。
+      tokenはこの端末のブラウザ内にだけ保存され、チャットや他の場所に送らないこと。
+    </div>
+    <div class="field-row"><label class="field-label" for="syncOwnerInput">ユーザー名</label><input id="syncOwnerInput" class="field-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kageotoko1955-code" /></div>
+    <div class="field-row"><label class="field-label" for="syncRepoInput">非公開リポジトリ</label><input id="syncRepoInput" class="field-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vocab-data" /></div>
+    <div class="field-row"><label class="field-label" for="syncPathInput">ファイル</label><input id="syncPathInput" class="field-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vocab.json" /></div>
+    <div class="field-row"><label class="field-label" for="syncTokenInput">token</label><input id="syncTokenInput" class="field-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="自分のFine-grained tokenを貼る" aria-label="GitHub token" /></div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <span id="syncStatus" class="sync-status">未設定</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="syncClearTokenBtn" class="btn-secondary" type="button" style="display:none">tokenを消す</button>
+        <button id="syncNowBtn" class="btn-primary" type="button" style="margin-top:0">保存して同期</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var STORE_KEY='vocab_ja_store_v1';
+var PRACTICE_KEY='vocab_ja_practice_v1';
+var SYNC_KEY='vocab_ja_sync_v1';
+var DELETED_KEY='vocab_ja_deleted_v1';
+var SOUND_KEY='vocab_ja_practice_sound_v1';
+var REPS_KEY='vocab_ja_reps_v1';
+var $=function(id){return document.getElementById(id);};
+
+function todayStr(){
+  var n=new Date();
+  return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+}
+function addDays(s,delta){
+  var p=s.split('-').map(Number), d=new Date(p[0],p[1]-1,p[2]+delta);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function headerFor(s){
+  var p=s.split('-').map(Number), d=new Date(p[0],p[1]-1,p[2]);
+  var months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  var title=s===todayStr()?'TODAY':(s===addDays(todayStr(),-1)?'YESTERDAY':months[p[1]-1]+' '+p[2]);
+  return {title:title,sub:p[0]+' · '+months[p[1]-1]+' '+String(p[2]).padStart(2,'0')+' · '+days[d.getDay()]};
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function uid(){return 'w-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function makeItem(word,pos,meaning,example,nuance,knowledge,exampleJa,id,updatedAt){
+  return {
+    id:id||uid(),
+    word:String(word||'').trim(),
+    pos:String(pos||'').trim(),
+    meaning:String(meaning||'').trim()||'（未入力）',
+    nuance:String(nuance||'').trim(),
+    knowledge:String(knowledge||'').trim(),
+    example:String(example||'').trim(),
+    exampleJa:String(exampleJa||'').trim(),
+    updatedAt:updatedAt||new Date().toISOString()
+  };
+}
+function normalizeItem(raw){
+  if(!raw||!raw.word)return null;
+  return makeItem(raw.word,raw.pos,raw.meaning,raw.example,raw.nuance,raw.knowledge,
+    raw.exampleJa||raw.exampleZh||'',raw.id,raw.updatedAt);
+}
+function seedData(){
+  var t=todayStr(), y=addDays(t,-1), now=new Date().toISOString(), out={};
+  out[t]=[
+    makeItem('serendipity','n.','思いがけず素敵なものに出会う幸運',
+      'Finding this quiet cafe was pure serendipity.',
+      '偶然のうれしい発見という感じ','serendipitous は形容詞',
+      'この静かなカフェを見つけたのは、まさにうれしい偶然だった。','seed-1',now),
+    makeItem('resilient','adj.','立ち直りが早い、しなやかに耐える',
+      'She remained resilient despite the tight deadline.','','',
+      '締め切りが厳しい中でも、彼女はしなやかに持ちこたえた。','seed-2',now),
+    makeItem('ephemeral','adj.','はかない、短命な','','','','','seed-3',now)
+  ];
+  out[y]=[
+    makeItem('articulate','v.','はっきりと言葉で表す',
+      'He articulated his design concept clearly.','','',
+      '彼は自分のデザイン案をはっきりと説明した。','seed-4',now),
+    makeItem('streamline','v.','効率化する、簡素化する','','','','','seed-5',now)
+  ];
+  return out;
+}
+function loadJSON(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(!raw)return fallback;
+    var parsed=JSON.parse(raw);
+    return parsed&&typeof parsed==='object'?parsed:fallback;
+  }catch(e){return fallback;}
+}
+function saveJSON(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}
+}
+function normalizeStore(raw){
+  var out={};
+  if(!raw||typeof raw!=='object')return out;
+  Object.keys(raw).forEach(function(date){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(raw[date]))return;
+    var items=raw[date].map(normalizeItem).filter(Boolean);
+    if(items.length)out[date]=items;
+  });
+  return out;
+}
+var store=(function(){
+  var raw=localStorage.getItem(STORE_KEY);
+  if(!raw){var s=seedData();saveJSON(STORE_KEY,s);return s;}
+  return normalizeStore(loadJSON(STORE_KEY,{}));
+})();
+var deleted=loadJSON(DELETED_KEY,{});
+var state={date:todayStr(),view:'day',query:'',archiveQuery:'',hideMeanings:false,format:'block'};
+var syncReady=false, syncApplying=false;
+
+function saveStore(){
+  saveJSON(STORE_KEY,store);
+  if(syncReady&&!syncApplying)scheduleSync();
+}
+function toast(msg){
+  var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toast._timer);toast._timer=setTimeout(function(){t.classList.remove('show');},2400);
+}
+function copyText(text){
+  function done(){toast('コピーした');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){toast('コピーできなかった');}
+    ta.remove();
+  }
+}
+function speak(text){
+  if(!('speechSynthesis' in window)||!text)return;
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=0.92;
+  var voices=window.speechSynthesis.getVoices()||[];
+  var v=voices.find(function(x){return /^en[-_]/i.test(x.lang);});
+  if(v)u.voice=v;
+  window.speechSynthesis.speak(u);
+}
+function itemText(item){
+  var lines=['単語：'+item.word,'品詞：'+(item.pos||'—'),'日本語の意味：'+item.meaning];
+  if(item.nuance)lines.push('ニュアンス：'+item.nuance);
+  if(item.knowledge)lines.push('言語知識：'+item.knowledge);
+  if(item.example)lines.push('例文：'+item.example);
+  if(item.exampleJa)lines.push('例文の日本語訳：'+item.exampleJa);
+  return lines.join('\n');
+}
+function formatOutput(date,format){
+  var items=store[date]||[];
+  if(!items.length)return date+'\n（まだ単語がない）';
+  if(format==='markdown'){
+    var lines=['### '+date+'（'+items.length+'語）',''];
+    items.forEach(function(item,i){
+      lines.push((i+1)+'. **'+item.word+'**'+(item.pos?' `'+item.pos+'`':'')+' — '+item.meaning);
+      if(item.nuance)lines.push('   ニュアンス：'+item.nuance);
+      if(item.knowledge)lines.push('   言語知識：'+item.knowledge);
+      if(item.example)lines.push('   > '+item.example);
+      if(item.exampleJa)lines.push('   > '+item.exampleJa);
+    });
+    return lines.join('\n');
+  }
+  if(format==='clean'){
+    var out=['[ '+date+' · '+items.length+'語 ]',''];
+    items.forEach(function(item,i){
+      out.push((i+1)+'. '+item.word+(item.pos?' ('+item.pos+')':''));
+      out.push('   '+item.meaning);
+      if(item.nuance)out.push('   ニュアンス：'+item.nuance);
+      if(item.knowledge)out.push('   言語知識：'+item.knowledge);
+      if(item.example)out.push('   ex. '+item.example);
+      if(item.exampleJa)out.push('   '+item.exampleJa);
+      out.push('');
+    });
+    return out.join('\n').trim();
+  }
+  return '[ '+date+' · 全'+items.length+'語 ]\n\n'+items.map(itemText).join('\n\n');
+}
+function matches(item,q){
+  if(!q)return true;
+  return [item.word,item.pos,item.meaning,item.nuance,item.knowledge,item.example,item.exampleJa]
+    .join(' ').toLowerCase().indexOf(q)>=0;
+}
+function render(){
+  $('bottomBar').style.display=state.view==='practice'?'none':'flex';
+  $('practiceView').style.display=state.view==='practice'?'block':'none';
+  $('dayView').style.display=state.view==='day'?'block':'none';
+  $('archiveView').style.display=state.view==='archive'?'block':'none';
+  if(state.view==='practice'){
+    $('headerTitle').textContent='TYPING';
+    $('headerSubtitle').textContent='打って覚える';
+    $('backBtn').title='練習を終えて単語ノートへ';
+    return;
+  }
+  $('backBtn').title=state.view==='day'?'すべての日付':'単語ノートへ戻る';
+  if(state.view==='day'){
+    var h=headerFor(state.date);
+    $('headerTitle').textContent=h.title;
+    $('headerSubtitle').textContent=h.sub;
+    $('datePicker').value=state.date;
+    renderDay();
+  }else{
+    $('headerTitle').textContent='ARCHIVE';
+    var total=Object.keys(store).reduce(function(s,d){return s+(store[d]||[]).length;},0);
+    $('headerSubtitle').textContent='全 '+total+' 語';
+    $('barStat').textContent='全 '+total+' 語';
+    renderArchive();
+  }
+}
+function renderDay(){
+  var all=store[state.date]||[];
+  var q=state.query.trim().toLowerCase();
+  var items=all.filter(function(item){return matches(item,q);});
+  $('barStat').textContent=all.length+' 語';
+  $('printMeta').textContent=state.date+' · 全 '+all.length+' 語';
+  $('hideMeaningBtn').classList.toggle('active',state.hideMeanings);
+  if(!items.length){
+    $('vocabList').innerHTML='<div class="empty-state"><div class="empty-title">'+
+      (q?'合う単語が見つからない':'この日はまだ単語がない')+'</div><div class="empty-desc">'+
+      (q?'別のキーワードで探すか、検索を消してね。':'右下の「まとめて入力」に決まった形式で貼ると、自動で整えて保存できる。')+
+      '</div>'+(q?'':'<button class="btn-primary" id="emptyBatchBtn" type="button">単語をまとめて入力</button>')+'</div>';
+    var b=$('emptyBatchBtn');if(b)b.addEventListener('click',openBatch);
+    return;
+  }
+  $('vocabList').innerHTML=items.map(function(item,i){
+    return '<article class="vocab-item" data-id="'+esc(item.id)+'">'+
+      '<div class="vocab-top"><div class="vocab-word-group">'+
+        '<span class="vocab-index">'+String(i+1).padStart(2,'0')+'</span>'+
+        '<span class="vocab-word">'+esc(item.word)+'</span>'+
+        (item.pos?'<span class="vocab-pos">'+esc(item.pos)+'</span>':'')+
+      '</div><div class="vocab-card-actions">'+
+        '<button class="card-icon-btn" data-action="speak" data-id="'+esc(item.id)+'" title="読み上げ" aria-label="読み上げ" type="button">🔊</button>'+
+        '<button class="card-icon-btn" data-action="copy" data-id="'+esc(item.id)+'" title="この単語をコピー" aria-label="この単語をコピー" type="button">⧉</button>'+
+        '<button class="card-icon-btn delete" data-action="delete" data-id="'+esc(item.id)+'" title="削除" aria-label="削除" type="button">✕</button>'+
+      '</div></div>'+
+      '<div class="vocab-body">'+
+        '<div class="vocab-meaning'+(state.hideMeanings?' hidden-meaning':'')+'" data-role="meaning">'+esc(item.meaning)+'</div>'+
+        (item.nuance?'<div class="vocab-note"><span class="note-label">ニュアンス</span>'+esc(item.nuance)+'</div>':'')+
+        (item.knowledge?'<div class="vocab-note"><span class="note-label">言語知識</span>'+esc(item.knowledge)+'</div>':'')+
+        (item.example?'<div class="vocab-example">'+esc(item.example)+'</div>':'')+
+        (item.exampleJa?'<div class="vocab-example-ja">'+esc(item.exampleJa)+'</div>':'')+
+      '</div></article>';
+  }).join('');
+}
+function renderArchive(){
+  var q=state.archiveQuery.trim().toLowerCase();
+  var dates=Object.keys(store).filter(function(d){return (store[d]||[]).length;}).sort().reverse();
+  var matched=q?dates.filter(function(d){
+    return store[d].some(function(item){return matches(item,q);});
+  }):dates;
+  if(!matched.length){
+    $('archiveList').innerHTML='<div class="empty-state"><div class="empty-title">合う日付の記録がない</div><div class="empty-desc">単語を追加すると、日付ごとに自動で整理される。</div></div>';
+    return;
+  }
+  $('archiveList').innerHTML=matched.map(function(d){
+    var items=store[d];
+    var preview=items.slice(0,5).map(function(i){return i.word;}).join(' · ');
+    return '<button class="archive-card" data-date="'+esc(d)+'" type="button"><span>'+
+      '<span class="archive-date">'+esc(d)+'</span>'+
+      '<span class="archive-preview" style="display:block">'+esc(preview)+'</span></span>'+
+      '<span class="archive-count">'+items.length+' 語</span></button>';
+  }).join('');
+}
+function parseBatch(raw){
+  var lines=String(raw||'').split(/\r?\n/), results=[], current=null, keyed=false;
+  var patterns=[
+    ['word',/^(?:単語|單字|word)\s*[：:]\s*(.*)$/i],
+    ['pos',/^(?:品詞|詞性|pos)\s*[：:]\s*(.*)$/i],
+    ['meaning',/^(?:日本語の意味|日本語|中文意思|中文|意味|meaning)\s*[：:]\s*(.*)$/i],
+    ['nuance',/^(?:ニュアンス(?:（任意）|\(任意\))?|語感(?:（選填）|\(選填\))?|nuance)\s*[：:]\s*(.*)$/i],
+    ['knowledge',/^(?:言語知識(?:（任意）|\(任意\))?|語言知識(?:（選填）|\(選填\))?|knowledge)\s*[：:]\s*(.*)$/i],
+    ['exampleJa',/^(?:例文の日本語訳(?:（任意）|\(任意\))?|例句中文意思(?:（選填）|\(選填\))?|例句中文|exampleJa|exampleZh)\s*[：:]\s*(.*)$/i],
+    ['example',/^(?:例文(?:（任意）|\(任意\))?|例句(?:（選填）|\(選填\))?|example)\s*[：:]\s*(.*)$/i]
+  ];
+  function blank(){return {word:'',pos:'',meaning:'',nuance:'',knowledge:'',example:'',exampleJa:''};}
+  function push(){
+    if(current&&current.word){
+      results.push(makeItem(current.word,current.pos,current.meaning,current.example,current.nuance,current.knowledge,current.exampleJa));
+    }
+  }
+  lines.forEach(function(rawLine){
+    var line=rawLine.trim();
+    if(!line)return;
+    for(var i=0;i<patterns.length;i++){
+      var m=line.match(patterns[i][1]);
+      if(m){
+        keyed=true;
+        if(patterns[i][0]==='word'){push();current=blank();}
+        if(!current)current=blank();
+        current[patterns[i][0]]=m[1].trim();
+        return;
+      }
+    }
+    if(keyed&&current){
+      var fields=['exampleJa','example','knowledge','nuance','meaning'];
+      for(var j=0;j<fields.length;j++){
+        if(current[fields[j]]){current[fields[j]]+=' '+line;break;}
+      }
+    }
+  });
+  push();
+  if(keyed)return results;
+  var fallback=[];
+  lines.forEach(function(rawLine){
+    var line=rawLine.trim();
+    if(!line||(line.indexOf('|')<0&&line.indexOf('｜')<0))return;
+    var p=line.split(/[|｜]/).map(function(x){return x.trim();});
+    if(!p[0])return;
+    if(p.length===2)fallback.push(makeItem(p[0],'',p[1],''));
+    else if(p.length===3)fallback.push(makeItem(p[0],p[1],p[2],''));
+    else fallback.push(makeItem(p[0],p[1],p[2],p[3]||'',p[4]||'',p[5]||'',p[6]||''));
+  });
+  return fallback;
+}
+var TEMPLATE='単語：\n品詞：\n日本語の意味：\nニュアンス（任意）：\n言語知識（任意）：\n例文（任意）：\n例文の日本語訳（任意）：\n';
+var SAMPLE='単語：serendipity\n品詞：n.\n日本語の意味：思いがけず素敵なものに出会う幸運\nニュアンス（任意）：偶然のうれしい発見という感じ\n言語知識（任意）：serendipitous は形容詞\n例文（任意）：Finding this cafe was pure serendipity.\n例文の日本語訳（任意）：このカフェを見つけたのは、まさにうれしい偶然だった。\n\n単語：resilient\n品詞：adj.\n日本語の意味：立ち直りが早い、しなやかに耐える\n例文（任意）：\n';
+function openBatch(){
+  $('batchDateInput').value=state.date;
+  $('batchModal').classList.add('open');
+  updateBatchPreview();
+  setTimeout(function(){$('batchTextarea').focus();},60);
+}
+function closeBatch(){$('batchModal').classList.remove('open');}
+function updateBatchPreview(){
+  var items=parseBatch($('batchTextarea').value);
+  $('parseCountText').textContent=items.length+' 件を検出';
+  $('saveBatchBtn').disabled=!items.length;
+  var box=$('previewBox');
+  if(items.length){
+    box.style.display='block';
+    box.textContent=items.map(function(i){return i.word+(i.pos?' ('+i.pos+')':'')+' — '+i.meaning;}).join('\n');
+  }else box.style.display='none';
+}
+function openOutput(){
+  $('formattedOutputPre').textContent=formatOutput(state.date,state.format);
+  $('fmtBlockBtn').classList.toggle('active',state.format==='block');
+  $('fmtCleanBtn').classList.toggle('active',state.format==='clean');
+  $('fmtMarkdownBtn').classList.toggle('active',state.format==='markdown');
+  $('outputModal').classList.add('open');
+}
+function closeOutput(){$('outputModal').classList.remove('open');}
+
+/* ---------- Typing practice ---------- */
+var practice={
+  mode:'word',scope:'all',order:'shuffle',
+  autoSpeak:localStorage.getItem(SOUND_KEY)!=='off',
+  repsNeeded:Math.min(3,Math.max(1,parseInt(localStorage.getItem(REPS_KEY)||'3',10)||3)),
+  queue:[],index:0,reps:0,locked:false,wasWrong:false,
+  stats:loadJSON(PRACTICE_KEY,{}),
+  sessionWords:0,sessionReps:0,sessionMistakes:0
+};
+function savePractice(){saveJSON(PRACTICE_KEY,practice.stats);if(syncReady&&!syncApplying)scheduleSync();}
+function practiceCount(word){
+  var e=practice.stats[String(word||'').trim().toLowerCase()];
+  return e&&e.done?e.done:0;
+}
+function collectPractice(){
+  var items=[];
+  if(practice.scope==='day'){
+    items=(store[state.date]||[]).slice();
+  }else{
+    var seen={};
+    Object.keys(store).sort().reverse().forEach(function(d){
+      (store[d]||[]).forEach(function(item){
+        var k=item.word.trim().toLowerCase();
+        if(!k||seen[k])return;
+        seen[k]=1;items.push(item);
+      });
+    });
+  }
+  items=items.filter(function(i){return i.word.trim();});
+  if(practice.mode==='sentence')items=items.filter(function(i){return i.example.trim();});
+  if(practice.order==='shuffle'){
+    for(var i=items.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),t=items[i];items[i]=items[j];items[j]=t;
+    }
+    items.sort(function(a,b){return practiceCount(a.word)-practiceCount(b.word);});
+  }
+  return items;
+}
+function displayText(s){
+  return String(s||'').replace(/…/g,'...').replace(/[‘’]/g,"'")
+    .replace(/[“”]/g,'"').replace(/[—–]/g,'-').replace(/\s+/g,' ').trim();
+}
+function targetText(item){
+  return displayText(practice.mode==='sentence'?item.example:item.word);
+}
+function currentItem(){return practice.queue[practice.index]||null;}
+function updateSession(){
+  var unit=practice.mode==='sentence'?'文':'語';
+  $('practiceSession').textContent=(practice.sessionWords||practice.sessionReps)?
+    '今回 '+practice.sessionWords+' '+unit+'完了 · 正しく入力 '+practice.sessionReps+' 回'+
+    (practice.sessionMistakes?' · ミス '+practice.sessionMistakes+' 回':''):'';
+}
+function updateDots(){
+  var dots=document.querySelectorAll('.practice-dot');
+  dots.forEach(function(dot,i){
+    dot.style.display=i<practice.repsNeeded?'block':'none';
+    dot.classList.toggle('on',i<practice.reps);
+  });
+  $('practiceRepLabel').textContent=Math.min(practice.reps+1,practice.repsNeeded)+' / '+practice.repsNeeded+' 回目';
+  document.querySelectorAll('[data-reps]').forEach(function(b){
+    b.classList.toggle('active',parseInt(b.getAttribute('data-reps'),10)===practice.repsNeeded);
+  });
+}
+function syncPracticeControls(){
+  $('practiceModeWordBtn').classList.toggle('active',practice.mode==='word');
+  $('practiceModeSentenceBtn').classList.toggle('active',practice.mode==='sentence');
+  $('practiceScopeAllBtn').classList.toggle('active',practice.scope==='all');
+  $('practiceScopeDayBtn').classList.toggle('active',practice.scope==='day');
+  $('practiceOrderBtn').textContent=practice.order==='shuffle'?'ランダム':'順番どおり';
+  $('practiceOrderBtn').classList.toggle('active',practice.order==='list');
+  $('practiceAutoSpeakBtn').classList.toggle('active',practice.autoSpeak);
+}
+function startRound(){
+  practice.queue=collectPractice();
+  practice.index=0;practice.reps=0;practice.locked=false;practice.wasWrong=false;
+  syncPracticeControls();
+  var has=practice.queue.length>0;
+  $('practiceCard').style.display=has?'block':'none';
+  $('practiceDoneCard').style.display='none';
+  $('practiceEmpty').style.display=has?'none':'flex';
+  if(!has){
+    $('practiceEmpty').querySelector('.empty-title').textContent=
+      practice.mode==='sentence'?'練習できる例文がまだない':'練習できる単語がまだない';
+    $('practiceEmpty').querySelector('.empty-desc').textContent=
+      practice.mode==='sentence'?'この範囲の単語には例文がない。範囲を変えるか、例文を追加してね。':
+      '先に単語を入力してから、タイピング練習に戻ってきてね。';
+    updateSession();return;
+  }
+  showPractice();
+}
+function showPractice(){
+  var item=currentItem();
+  if(!item){finishRound();return;}
+  practice.reps=0;practice.locked=false;practice.wasWrong=false;
+  var sentence=practice.mode==='sentence';
+  $('practiceProgress').textContent=(practice.index+1)+' / '+practice.queue.length+(sentence?' 文':' 語');
+  var wordEl=$('practiceWord');
+  wordEl.className='practice-word'+(sentence?' sentence':'');
+  var target=targetText(item);
+  if(!sentence&&target.length>28)wordEl.classList.add('xlong');
+  else if(!sentence&&target.length>18)wordEl.classList.add('long');
+  wordEl.innerHTML=target.split('').map(function(ch){
+    return '<span class="ch">'+esc(ch===' '?'\u00a0':ch)+'</span>';
+  }).join('');
+  $('practicePos').style.display=item.pos?'inline-block':'none';
+  $('practicePos').textContent=item.pos||'';
+  var done=practiceCount(item.word);
+  $('practiceMeaning').textContent=(sentence?item.word+'　':'')+item.meaning+(done?'　·　練習済み '+done+' ラウンド':'');
+  var note=sentence?item.exampleJa:[
+    item.nuance?'ニュアンス：'+item.nuance:'',
+    item.knowledge?'言語知識：'+item.knowledge:'',
+    item.example,item.exampleJa
+  ].filter(Boolean).join('\n');
+  $('practiceExample').style.display=note?'block':'none';
+  $('practiceExample').style.whiteSpace='pre-line';
+  $('practiceExample').textContent=note;
+  var input=$('practiceInput');
+  input.value='';input.className='practice-input'+(sentence?' sentence':'');
+  input.placeholder=sentence?'上の例文を入力':'上の単語を入力';
+  $('practiceHint').textContent='正しく打てば自動で次へ。Enterは不要';
+  updateDots();updateSession();
+  if(practice.autoSpeak)speak(target);
+  setTimeout(function(){input.focus({preventScroll:true});},80);
+}
+function paintLetters(){
+  var item=currentItem();if(!item)return false;
+  var target=targetText(item).toLowerCase();
+  var typed=displayText($('practiceInput').value).toLowerCase();
+  // displayText trims, so compare against the raw-ish typed value for spaces
+  typed=$('practiceInput').value.replace(/…/g,'...').replace(/[‘’]/g,"'")
+    .replace(/[“”]/g,'"').replace(/[—–]/g,'-').toLowerCase();
+  var spans=$('practiceWord').querySelectorAll('.ch'),wrong=false;
+  spans.forEach(function(span,i){
+    span.classList.remove('ok','bad');
+    if(i>=typed.length)return;
+    if(!wrong&&typed[i]===target[i])span.classList.add('ok');
+    else if(!wrong){span.classList.add('bad');wrong=true;}
+  });
+  if(typed.length>target.length)wrong=true;
+  $('practiceInput').classList.toggle('wrong',wrong);
+  if(wrong&&!practice.wasWrong){practice.sessionMistakes++;updateSession();}
+  practice.wasWrong=wrong;
+  return wrong;
+}
+function completeRep(){
+  var item=currentItem();if(!item)return;
+  practice.locked=true;practice.reps++;practice.sessionReps++;
+  $('practiceInput').classList.remove('wrong');
+  $('practiceInput').classList.add('correct');
+  updateDots();updateSession();
+  if(practice.reps>=practice.repsNeeded){
+    practice.sessionWords++;
+    var key=item.word.trim().toLowerCase();
+    var entry=practice.stats[key]||{done:0,last:''};
+    entry.done=(entry.done||0)+1;entry.last=new Date().toISOString();
+    practice.stats[key]=entry;savePractice();
+    $('practiceWord').classList.add('done-flash');
+    $('practiceHint').textContent='完了。次へ';
+    updateSession();
+    setTimeout(function(){practice.index++;showPractice();},700);
+  }else{
+    $('practiceHint').textContent='いいね。あと '+(practice.repsNeeded-practice.reps)+' 回';
+    if(practice.autoSpeak)speak(targetText(item));
+    setTimeout(function(){
+      var input=$('practiceInput');
+      input.value='';input.className='practice-input'+(practice.mode==='sentence'?' sentence':'');
+      practice.wasWrong=false;practice.locked=false;
+      paintLetters();input.focus({preventScroll:true});
+    },280);
+  }
+}
+function finishRound(){
+  $('practiceCard').style.display='none';
+  $('practiceEmpty').style.display='none';
+  $('practiceDoneCard').style.display='block';
+  var unit=practice.mode==='sentence'?'文':'語';
+  $('practiceDoneDesc').innerHTML=
+    practice.queue.length+' '+unit+'を、それぞれ '+practice.repsNeeded+' 回入力した。<br>'+
+    '今回の完了 '+practice.sessionWords+' '+unit+' · 正しく入力 '+practice.sessionReps+' 回'+
+    (practice.sessionMistakes?' · ミス '+practice.sessionMistakes+' 回':'')+
+    '。<br>もう1ラウンドでは並びが変わり、練習が少ない単語が先に出る。';
+  updateSession();
+}
+function openPractice(){
+  practice.sessionWords=0;practice.sessionReps=0;practice.sessionMistakes=0;
+  state.view='practice';render();startRound();
+}
+function exitPractice(){
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  state.view='day';render();
+}
+
+/* ---------- GitHub sync with the user's own token ---------- */
+var syncConfig=Object.assign(
+  {owner:'kageotoko1955-code',repo:'vocab-data',path:'vocab.json',branch:'main',token:''},
+  loadJSON(SYNC_KEY,{})
+);
+var syncInFlight=null,syncQueued=false,syncTimer=null;
+function saveSyncConfig(){saveJSON(SYNC_KEY,syncConfig);}
+function setSyncStatus(text,kind){
+  var el=$('syncStatus');el.textContent=text;el.className='sync-status'+(kind?' '+kind:'');
+  var mini=$('syncMiniBtn');
+  mini.className='sync-mini'+(kind?' '+kind:'');
+  var m=String(text).match(/(\d{2}:\d{2})/);
+  mini.textContent=kind==='ok'&&m?'同期 '+m[1]:(kind==='err'?'同期エラー':'同期');
+}
+function snapshot(){
+  return {version:1,updatedAt:new Date().toISOString(),data:store,practice:practice.stats,deleted:deleted};
+}
+function mergeStats(a,b){
+  var out={};
+  [a||{},b||{}].forEach(function(src){
+    Object.keys(src).forEach(function(k){
+      var cur=out[k]||{done:0,last:''}, inc=src[k]||{};
+      out[k]={done:Math.max(cur.done||0,inc.done||0),
+              last:String(cur.last||'')>String(inc.last||'')?cur.last:(inc.last||'')};
+    });
+  });
+  return out;
+}
+function mergeSnapshots(local,remote){
+  var mergedDeleted={};
+  [local.deleted||{},remote.deleted||{}].forEach(function(src){
+    Object.keys(src).forEach(function(id){
+      if(!mergedDeleted[id]||String(src[id])>mergedDeleted[id])mergedDeleted[id]=String(src[id]);
+    });
+  });
+  var byId={};
+  [remote.data||{},local.data||{}].forEach(function(src){
+    Object.keys(src).forEach(function(date){
+      (src[date]||[]).forEach(function(raw){
+        var item=normalizeItem(raw);if(!item)return;
+        var prev=byId[item.id];
+        if(!prev||String(item.updatedAt||'')>=String(prev.item.updatedAt||'')){
+          byId[item.id]={date:date,item:item};
+        }
+      });
+    });
+  });
+  var data={};
+  Object.keys(byId).forEach(function(id){
+    var entry=byId[id];
+    if(mergedDeleted[id]&&mergedDeleted[id]>=String(entry.item.updatedAt||''))return;
+    if(!data[entry.date])data[entry.date]=[];
+    data[entry.date].push(entry.item);
+  });
+  Object.keys(data).forEach(function(d){
+    data[d].sort(function(a,b){return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));});
+  });
+  return {version:1,updatedAt:new Date().toISOString(),data:data,
+          practice:mergeStats(local.practice,remote.practice),deleted:mergedDeleted};
+}
+function canonical(snap){
+  var copy=JSON.parse(JSON.stringify(snap||{}));
+  delete copy.updatedAt;
+  return JSON.stringify(copy);
+}
+function b64EncodeUtf8(str){
+  var bytes=new TextEncoder().encode(str),bin='';
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin);
+}
+function b64DecodeUtf8(b64){
+  var bin=atob(String(b64||'').replace(/\s/g,''));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function syncUrl(){
+  var path=syncConfig.path.split('/').map(encodeURIComponent).join('/');
+  return 'https://api.github.com/repos/'+encodeURIComponent(syncConfig.owner)+'/'+
+         encodeURIComponent(syncConfig.repo)+'/contents/'+path;
+}
+function syncHeaders(){
+  return {
+    'Authorization':'Bearer '+syncConfig.token,
+    'Accept':'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28'
+  };
+}
+async function fetchRemote(){
+  var res=await fetch(syncUrl()+'?ref='+encodeURIComponent(syncConfig.branch||'main'),
+    {headers:syncHeaders(),cache:'no-store'});
+  if(res.status===404)return {sha:null,snapshot:null};
+  if(!res.ok)throw new Error('GitHub '+res.status);
+  var json=await res.json();
+  var snap=null;
+  try{snap=JSON.parse(b64DecodeUtf8(json.content));}catch(e){snap=null;}
+  return {sha:json.sha,snapshot:snap};
+}
+async function pushRemote(snap,sha){
+  var body={
+    message:'Sync vocab '+new Date().toISOString(),
+    content:b64EncodeUtf8(JSON.stringify(snap,null,2)),
+    branch:syncConfig.branch||'main'
+  };
+  if(sha)body.sha=sha;
+  var res=await fetch(syncUrl(),{
+    method:'PUT',
+    headers:Object.assign({'Content-Type':'application/json'},syncHeaders()),
+    body:JSON.stringify(body)
+  });
+  if(!res.ok)throw new Error('GitHub '+res.status);
+  return res.json();
+}
+async function syncNow(manual){
+  if(!syncConfig.token||!syncConfig.owner||!syncConfig.repo){
+    setSyncStatus('未設定');return;
+  }
+  if(syncInFlight){syncQueued=true;return syncInFlight;}
+  setSyncStatus('同期中…');
+  syncInFlight=(async function(){
+    try{
+      var remote=await fetchRemote();
+      var local=snapshot();
+      var merged=remote.snapshot?mergeSnapshots(local,remote.snapshot):local;
+      syncApplying=true;
+      store=normalizeStore(merged.data);
+      practice.stats=merged.practice||{};
+      deleted=merged.deleted||{};
+      saveJSON(STORE_KEY,store);saveJSON(PRACTICE_KEY,practice.stats);saveJSON(DELETED_KEY,deleted);
+      syncApplying=false;
+      if(!remote.snapshot||canonical(merged)!==canonical(remote.snapshot)){
+        await pushRemote(merged,remote.sha);
+      }
+      var now=new Date();
+      setSyncStatus('同期済み '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),'ok');
+      if(manual)toast('GitHubと同期した');
+      render();
+    }catch(e){
+      syncApplying=false;
+      setSyncStatus('同期エラー（token・リポジトリ名・権限を確認）','err');
+      if(manual)toast('同期できなかった。設定を確認してね');
+    }finally{
+      syncInFlight=null;
+      if(syncQueued){syncQueued=false;scheduleSync();}
+    }
+  })();
+  return syncInFlight;
+}
+function scheduleSync(){
+  if(!syncConfig.token)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncNow(false);},1600);
+}
+function fillSyncForm(){
+  $('syncOwnerInput').value=syncConfig.owner||'';
+  $('syncRepoInput').value=syncConfig.repo||'';
+  $('syncPathInput').value=syncConfig.path||'vocab.json';
+  $('syncTokenInput').value=syncConfig.token||'';
+  $('syncClearTokenBtn').style.display=syncConfig.token?'inline-block':'none';
+  if(!syncConfig.token)setSyncStatus('未設定');
+}
+function openSync(){fillSyncForm();$('syncModal').classList.add('open');}
+function closeSync(){$('syncModal').classList.remove('open');}
+
+/* ---------- Events ---------- */
+$('backBtn').addEventListener('click',function(){
+  if(state.view==='practice'){exitPractice();return;}
+  state.view=state.view==='day'?'archive':'day';render();
+});
+$('prevDayBtn').addEventListener('click',function(){state.date=addDays(state.date,-1);render();});
+$('nextDayBtn').addEventListener('click',function(){state.date=addDays(state.date,1);render();});
+$('datePicker').addEventListener('change',function(e){if(e.target.value){state.date=e.target.value;render();}});
+$('searchInput').addEventListener('input',function(e){state.query=e.target.value;renderDay();});
+$('archiveSearchInput').addEventListener('input',function(e){state.archiveQuery=e.target.value;renderArchive();});
+$('hideMeaningBtn').addEventListener('click',function(){state.hideMeanings=!state.hideMeanings;renderDay();});
+$('goTodayBtn').addEventListener('click',function(){state.date=todayStr();state.view='day';render();});
+$('vocabList').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-action]');
+  if(btn){
+    var item=(store[state.date]||[]).find(function(i){return i.id===btn.getAttribute('data-id');});
+    if(!item)return;
+    var action=btn.getAttribute('data-action');
+    if(action==='speak')speak(item.word);
+    else if(action==='copy')copyText(itemText(item));
+    else if(action==='delete'){
+      deleted[item.id]=new Date().toISOString();saveJSON(DELETED_KEY,deleted);
+      store[state.date]=(store[state.date]||[]).filter(function(i){return i.id!==item.id;});
+      if(!store[state.date].length)delete store[state.date];
+      saveStore();toast('削除した');render();
+    }
+    return;
+  }
+  var meaning=e.target.closest('[data-role="meaning"]');
+  if(meaning&&state.hideMeanings)meaning.classList.toggle('hidden-meaning');
+});
+$('archiveList').addEventListener('click',function(e){
+  var card=e.target.closest('.archive-card');
+  if(card){state.date=card.getAttribute('data-date');state.view='day';render();}
+});
+$('openBatchBtn').addEventListener('click',openBatch);
+$('closeBatchBtn').addEventListener('click',closeBatch);
+$('cancelBatchBtn').addEventListener('click',closeBatch);
+$('batchModal').addEventListener('click',function(e){if(e.target===this)closeBatch();});
+$('batchTextarea').addEventListener('input',updateBatchPreview);
+$('insertTplBtn').addEventListener('click',function(){
+  var ta=$('batchTextarea');
+  ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n':'')+TEMPLATE;
+  updateBatchPreview();ta.focus();
+});
+$('fillSampleBtn').addEventListener('click',function(){
+  $('batchTextarea').value=SAMPLE;updateBatchPreview();
+});
+$('saveBatchBtn').addEventListener('click',function(){
+  var date=$('batchDateInput').value||state.date;
+  var items=parseBatch($('batchTextarea').value);
+  if(!items.length)return;
+  store[date]=items.concat(store[date]||[]);
+  saveStore();
+  state.date=date;state.view='day';state.query='';$('searchInput').value='';
+  $('batchTextarea').value='';closeBatch();
+  toast(items.length+' 語を保存して整えた');render();
+});
+$('openOutputBtn').addEventListener('click',openOutput);
+$('copyDayBtn').addEventListener('click',openOutput);
+$('closeOutputBtn').addEventListener('click',closeOutput);
+$('closeOutputFooterBtn').addEventListener('click',closeOutput);
+$('outputModal').addEventListener('click',function(e){if(e.target===this)closeOutput();});
+$('fmtBlockBtn').addEventListener('click',function(){state.format='block';openOutput();});
+$('fmtCleanBtn').addEventListener('click',function(){state.format='clean';openOutput();});
+$('fmtMarkdownBtn').addEventListener('click',function(){state.format='markdown';openOutput();});
+$('copyOutputModalBtn').addEventListener('click',function(){copyText($('formattedOutputPre').textContent);});
+$('exportPdfBtn').addEventListener('click',function(){
+  if(!(store[state.date]||[]).length){toast('この日はまだ単語がない');return;}
+  closeOutput();state.view='day';render();
+  setTimeout(function(){window.print();},140);
+});
+$('exportBackupBtn').addEventListener('click',function(){
+  var dates=Object.keys(store).filter(function(d){return (store[d]||[]).length;});
+  if(!dates.length){toast('書き出せるデータがない');return;}
+  var payload={version:2,exportedAt:new Date().toISOString(),data:store,deleted:deleted,practice:practice.stats};
+  var url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  var a=document.createElement('a');
+  a.href=url;a.download='vocab-ja-backup-'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},800);
+  toast('JSONバックアップを書き出した');
+});
+$('importBackupBtn').addEventListener('click',function(){$('importFileInput').click();});
+$('importFileInput').addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var raw=JSON.parse(String(reader.result||'{}'));
+      var incoming=raw&&raw.data&&typeof raw.data==='object'?raw.data:raw;
+      if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('bad format');
+      var added=0,dateCount=0;
+      Object.keys(incoming).forEach(function(date){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(incoming[date]))return;
+        if(!store[date])store[date]=[];
+        var existing={};
+        store[date].forEach(function(w){existing[w.word.trim().toLowerCase()]=1;});
+        var addedHere=0;
+        incoming[date].forEach(function(rawItem){
+          var item=normalizeItem(rawItem);if(!item)return;
+          var key=item.word.trim().toLowerCase();
+          if(!key||existing[key])return;
+          existing[key]=1;store[date].push(item);added++;addedHere++;
+        });
+        if(addedHere)dateCount++;
+        if(!store[date].length)delete store[date];
+      });
+      if(raw&&raw.deleted&&typeof raw.deleted==='object'){
+        Object.keys(raw.deleted).forEach(function(id){
+          if(!deleted[id]||String(raw.deleted[id])>deleted[id])deleted[id]=String(raw.deleted[id]);
+        });
+        saveJSON(DELETED_KEY,deleted);
+      }
+      if(raw&&raw.practice&&typeof raw.practice==='object'){
+        practice.stats=mergeStats(practice.stats,raw.practice);saveJSON(PRACTICE_KEY,practice.stats);
+      }
+      saveStore();render();
+      toast(added?dateCount+' 日分・'+added+' 語を読み込んだ':'すでに全部入っていた');
+    }catch(err){toast('バックアップを読めなかった。JSONを確認してね');}
+    e.target.value='';
+  };
+  reader.readAsText(file,'utf-8');
+});
+$('openPracticeBtn').addEventListener('click',openPractice);
+$('practiceExitBtn').addEventListener('click',exitPractice);
+$('practiceDoneExitBtn').addEventListener('click',exitPractice);
+$('practiceEmptyExitBtn').addEventListener('click',exitPractice);
+$('practiceAgainBtn').addEventListener('click',startRound);
+$('practiceModeWordBtn').addEventListener('click',function(){practice.mode='word';startRound();});
+$('practiceModeSentenceBtn').addEventListener('click',function(){practice.mode='sentence';startRound();});
+$('practiceScopeAllBtn').addEventListener('click',function(){practice.scope='all';startRound();});
+$('practiceScopeDayBtn').addEventListener('click',function(){practice.scope='day';startRound();});
+$('practiceOrderBtn').addEventListener('click',function(){
+  practice.order=practice.order==='shuffle'?'list':'shuffle';startRound();
+});
+$('practiceAutoSpeakBtn').addEventListener('click',function(){
+  practice.autoSpeak=!practice.autoSpeak;
+  try{localStorage.setItem(SOUND_KEY,practice.autoSpeak?'on':'off');}catch(e){}
+  syncPracticeControls();
+});
+$('practiceSpeakBtn').addEventListener('click',function(){
+  var item=currentItem();if(item)speak(targetText(item));
+});
+$('practiceSkipBtn').addEventListener('click',function(){
+  if(practice.locked)return;
+  practice.index++;showPractice();
+});
+document.querySelectorAll('[data-reps]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    practice.repsNeeded=parseInt(btn.getAttribute('data-reps'),10)||3;
+    try{localStorage.setItem(REPS_KEY,String(practice.repsNeeded));}catch(e){}
+    practice.reps=0;updateDots();
+    $('practiceInput').value='';paintLetters();$('practiceInput').focus({preventScroll:true});
+  });
+});
+$('practiceInput').addEventListener('input',function(){
+  if(practice.locked)return;
+  var item=currentItem();if(!item)return;
+  var wrong=paintLetters();
+  var typed=this.value.replace(/…/g,'...').replace(/[‘’]/g,"'")
+    .replace(/[“”]/g,'"').replace(/[—–]/g,'-').toLowerCase();
+  if(!wrong&&typed===targetText(item).toLowerCase())completeRep();
+});
+$('syncMiniBtn').addEventListener('click',openSync);
+$('closeSyncBtn').addEventListener('click',closeSync);
+$('syncModal').addEventListener('click',function(e){if(e.target===this)closeSync();});
+$('syncNowBtn').addEventListener('click',function(){
+  syncConfig.owner=$('syncOwnerInput').value.trim();
+  syncConfig.repo=$('syncRepoInput').value.trim();
+  syncConfig.path=$('syncPathInput').value.trim()||'vocab.json';
+  syncConfig.branch='main';
+  syncConfig.token=$('syncTokenInput').value.trim();
+  saveSyncConfig();fillSyncForm();
+  if(!syncConfig.token){toast('tokenを入れてね');return;}
+  syncReady=true;
+  syncNow(true);
+});
+$('syncClearTokenBtn').addEventListener('click',function(){
+  syncConfig.token='';saveSyncConfig();fillSyncForm();
+  setSyncStatus('未設定');toast('この端末のtokenを消した');
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeBatch();closeOutput();closeSync();}
+});
+
+render();
+fillSyncForm();
+if(syncConfig.token){
+  syncReady=true;
+  setTimeout(function(){syncNow(false);},500);
+}
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
