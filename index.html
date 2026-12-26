@@ -1019,7 +1019,7 @@ async function syncNow(manual){
       render();
     }catch(e){
       syncApplying=false;
-      setSyncStatus('同期エラー（token・リポジトリ名・権限を確認）','err');
+      setSyncStatus('同期エラー '+(e&&e.message?e.message:'')+'（token・リポジトリ名・権限を確認）','err');
       if(manual)toast('同期できなかった。設定を確認してね');
     }finally{
       syncInFlight=null;
